@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { UPG, newState, derive, cost, maxed } from './econ.js';
-import { SB_URL, SB_KEY, SITE_URL } from './config.js';
-import { setupMini, MINI_GAMES } from './mini.js';
+import { UPG, newState, derive, cost, maxed } from './econ.js?v=20261210b';
+import { SB_URL, SB_KEY, SITE_URL } from './config.js?v=20261210b';
+import { setupMini, MINI_GAMES } from './mini.js?v=20261210b';
 
 // Ссылка для кнопки «Скинуть другу». Пусто — берётся адрес страницы.
 const SHARE_URL = SITE_URL;
