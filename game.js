@@ -572,13 +572,17 @@ const camBase = new THREE.Vector3();
 const internMixers = [];
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false);
-  const a = w / h; camera.aspect = a;
-  // на узком экране отходим назад; сверху HUD, поэтому смотрим чуть выше героя
+  // кадрируем по свободной зоне под плашками сверху, чтобы HUD не закрывал голову инженера
+  const sr = stage.getBoundingClientRect();
+  let top = 0; for (const id of ['hud', 'clock', 'menuBtn']) { const el = $(id); if (el && el.offsetParent) top = Math.max(top, el.getBoundingClientRect().bottom - sr.top); }
+  top = Math.min(Math.max(0, top + 6), h * 0.45);
+  const hf = Math.max(1, h - top), a = w / hf;
+  camera.aspect = a; camera.setViewOffset(w, hf, 0, -top, w, h);
   const dist = a < 1 ? 3.6 + (1 - a) * 2.8 : 3.3;
   camera.position.set(0, 1.55 + dist * 0.1, dist);
   camera.lookAt(0, a < 1 ? 1.32 : 1.15, 0.3); camera.updateProjectionMatrix(); camBase.copy(camera.position);
 }
-new ResizeObserver(resize).observe(stage); resize();
+{ const ro = new ResizeObserver(resize); ro.observe(stage); ro.observe($('hud')); } resize();
 const clock = new THREE.Clock();
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.1);
@@ -591,7 +595,7 @@ function loop() {
 }
 renderer.setAnimationLoop(loop);
 setOrder(); ui(true);
-if (location.hash === '#debug') window.__g = { add: m => { S.money += m; S.total += m; }, get S() { return S; } };
+if (location.hash === '#debug') window.__g = { add: m => { S.money += m; S.total += m; }, get S() { return S; }, get hero() { return hero; }, camera, scene, THREE };
 
 // Стажёры Валеры — копии того же инженера (все одинаковые, как и игры)
 function makeInterns(g) {
