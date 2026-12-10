@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Инженер-конструктор 3000</title>
+<meta name="description" content="Тапай, собирай, повторяй. Кликер про инженера-конструктора, который вы уже видели в 400 играх. Общая таблица лидеров.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Инженер-конструктор 3000">
+<meta property="og:title" content="Инженер-конструктор 3000">
+<meta property="og:description" content="Тапай. Собирай. Повторяй. Попади в таблицу лидеров.">
+<meta property="og:url" content="https://chroncut.github.io/inzhener-konstruktor-3000/">
+<meta property="og:image" content="https://chroncut.github.io/inzhener-konstruktor-3000/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://chroncut.github.io/inzhener-konstruktor-3000/thumb.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffd21f'/%3E%3Crect x='12' y='26' width='40' height='22' rx='4' fill='%23e3000b' stroke='%2316130c' stroke-width='4'/%3E%3Ccircle cx='24' cy='22' r='6' fill='%23e3000b' stroke='%2316130c' stroke-width='4'/%3E%3Ccircle cx='40' cy='22' r='6' fill='%23e3000b' stroke='%2316130c' stroke-width='4'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f3e7cf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+/* VOICE: громкий, игрушечный, с серьёзным лицом корпоративного кликера
+   IDEA: коробка конструктора — жёлтая упаковка, красные кнопки, синий фон мастерской
+   PICTURE: 3D-инженер за столом собирает набор деталь за деталью
+   COLOUR and TYPE: жёлтый #ffd21f, красный #e3000b, синий #1f5fd1; Rubik 900/500
+   LAYOUT: телефон — сцена сверху, лента прокачки снизу; широкий экран — прокачка справа */
+:root{color-scheme:light;--y:#ffd21f;--r:#e3000b;--b:#1f5fd1;--ink:#16130c;--paper:#fff8dc;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#f3e7cf;color:var(--ink);
+  font:500 15px/1.35 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative;overflow:hidden;touch-action:manipulation}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(var(--st) + 8px) 12px 0;pointer-events:none;display:grid;gap:5px}
+.rip{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #fff;border-radius:50%;pointer-events:none;animation:rip .45s ease-out forwards}
+@keyframes rip{to{transform:scale(5);opacity:0}}
+.money{display:flex;align-items:baseline;gap:10px;color:#fff;text-shadow:0 2px 0 #16130c,0 0 10px rgba(0,0,0,.35)}
+.money b{font:900 clamp(28px,7.5vw,46px)/1 Rubik,sans-serif;letter-spacing:-.02em}
+.money span{font-weight:700;font-size:15px;opacity:.9;white-space:nowrap}
+.order{background:var(--y);border:3px solid var(--ink);border-radius:12px;padding:5px 10px 4px;box-shadow:0 3px 0 var(--ink);max-width:340px;width:72%}
+.order .t{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:14px;line-height:1.2}
+.order .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.order .t span:last-child{white-space:nowrap;font-weight:700}
+.order small{display:block;font-size:11.5px;opacity:.8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:9px;margin-top:3px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--r);transition:width .08s}
+.meta{color:#fff;font-size:13px;opacity:.85;display:flex;gap:12px;flex-wrap:wrap}
+#hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--r);color:#fff;font:900 17px Rubik;padding:10px 18px;border-radius:999px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);pointer-events:none;white-space:nowrap;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.07)}}
+#pills{position:absolute;right:10px;top:50%;display:grid;gap:8px;justify-items:end}
+.pill{font:900 14px Rubik;border:3px solid var(--ink);border-radius:999px;padding:10px 14px;min-height:44px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;animation:wob 1.4s ease-in-out infinite}
+.pill.red{background:var(--r);color:#fff}
+@keyframes wob{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+#menuBtn{position:absolute;right:10px;top:calc(var(--st) + 8px);min-width:64px;height:44px;border-radius:12px;border:3px solid var(--ink);background:#fff;font:900 14px Rubik;cursor:pointer;box-shadow:0 3px 0 var(--ink);z-index:2}
+#clock{position:absolute;right:10px;top:calc(var(--st) + 60px);background:var(--ink);color:#fff;border-radius:10px;padding:4px 8px;text-align:center;pointer-events:none;z-index:2;min-width:64px}
+#clock b{display:block;font:900 17px/1.1 Rubik;font-variant-numeric:tabular-nums}
+#clock span{font-size:11px;opacity:.8;white-space:nowrap}
+#clock.late b{color:#ff8a8a}
+#dark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(8,10,40,.9));opacity:0;transition:opacity .6s}
+#sleepBtn{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);background:#2b3170;color:#fff;font-size:17px;animation:none;z-index:3}
+.zz{color:#cfd6ff;font-size:26px}
+.menu{display:grid;gap:0}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:8px 8px 8px 14px;margin-top:10px;text-align:left;font-weight:700}
+.tg button{min-width:96px;min-height:44px;border:3px solid var(--ink);border-radius:10px;background:var(--r);color:#fff;font:900 15px Rubik;cursor:pointer}
+.tg button.off{background:#c9c2a5;color:#4c4738}
+.txt{text-align:left;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:10px 14px;margin-top:10px}
+.txt p{margin:6px 0;font-size:15px}
+#night .card{background:#1b1f4a;color:#fff;border-color:#000}
+#night h1{color:#cfd6ff}
+.moon{font:900 64px/1 Rubik;color:#ffe27a;margin:6px 0 4px}
+.fx{position:absolute;pointer-events:none;font:900 22px Rubik;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 8px rgba(0,0,0,.3);animation:up .9s ease-out forwards;white-space:nowrap}
+.fx.cash{color:var(--y);font-size:28px}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+#toast{position:absolute;left:12px;right:12px;bottom:10px;display:grid;gap:6px;justify-items:center;pointer-events:none}
+.toast{background:rgba(22,19,12,.88);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;max-width:420px;text-align:center;animation:tin .25s ease-out}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+#shop{background:var(--y);border-top:4px solid var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr);height:min(40vh,400px);padding-bottom:var(--sb)}
+#shop h2{margin:0;padding:10px 14px 6px;font:900 18px Rubik;display:flex;justify-content:space-between;align-items:baseline}
+#shop h2 small{font:500 13px Rubik;opacity:.7}
+#list{overflow-y:auto;padding:0 10px 12px;display:grid;gap:8px;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:8px 8px 8px 12px}
+.row b{display:block;font:900 15px Rubik}
+.row b em{font-style:normal;font-weight:700;opacity:.55;margin-left:4px}
+.row p{margin:1px 0 0;font-size:13px;opacity:.75}
+.row.lock{opacity:.55}
+.row[hidden]{display:none}
+.buy{min-width:92px;min-height:48px;border:3px solid var(--ink);border-radius:10px;background:var(--r);color:#fff;font:900 15px Rubik;box-shadow:0 4px 0 var(--ink);cursor:pointer;white-space:nowrap;padding:0 10px}
+.buy:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.buy:disabled{background:#c9c2a5;color:#6b6656;cursor:default}
+.buy:focus-visible,.pill:focus-visible,.big:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.modal{position:fixed;inset:0;background:rgba(10,20,60,.72);display:grid;place-items:center;padding:20px;z-index:10}
+.modal[hidden]{display:none}
+.card{background:var(--y);border:4px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:18px 16px;max-width:400px;width:100%;text-align:center;max-height:calc(100dvh - 40px);overflow-y:auto}
+.card h1{font:900 clamp(30px,8vw,40px)/1.02 Rubik;margin:0 0 8px;text-wrap:balance}
+.card p{margin:6px 0;font-size:16px}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:12px;border:4px solid var(--ink);border-radius:14px;background:var(--r);color:#fff;font:900 18px/1.1 Rubik;box-shadow:0 5px 0 var(--ink);cursor:pointer;text-decoration:none;padding:6px 10px}
+.big.alt{background:#fff;color:var(--ink)}
+.big[hidden],.pill[hidden]{display:none}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;text-align:left;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
+.stats span:nth-child(even){font-weight:900;text-align:right;white-space:nowrap}
+.load{height:16px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden;margin-top:14px}
+.load i{display:block;height:100%;width:3%;background:var(--r);transition:width .2s}
+.adbox{background:#000;color:#fff;border-radius:12px;padding:30px 12px;margin:10px 0;font:900 22px/1.1 Rubik}
+.adbox small{display:block;font:500 14px Rubik;opacity:.7;margin-top:8px}
+.lb ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;text-align:left;max-height:min(42vh,360px);overflow-y:auto}
+.lb li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:6px 10px}
+.lb li b{font:900 17px Rubik;text-align:center}
+.lb li:nth-child(1) b{color:var(--r)}
+.lb li span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li em{font-style:normal;font-size:13px;white-space:nowrap;opacity:.8}
+.lb li em.done{color:#1a7a3a;opacity:1;font-weight:700}
+.lb li.me{background:#fff;box-shadow:inset 0 0 0 3px var(--r)}
+.lbe{opacity:.7}
+#lbForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+#lbForm[hidden]{display:none}
+#lbForm input{min-height:48px;border:3px solid var(--ink);border-radius:10px;padding:0 12px;font:700 16px Rubik;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+#lbForm button{min-height:48px;border:3px solid var(--ink);border-radius:10px;background:var(--b);color:#fff;font:900 15px Rubik;padding:0 14px;cursor:pointer}
+.lbrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lbrow .big{margin-top:10px;font-size:16px}
+#eplace{font-weight:900}
+@media (min-width:900px){
+  #app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:1fr}
+  #shop{height:100%;border-top:0;border-left:4px solid var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){.pill,#hint{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="hud">
+      <div class="money"><b id="money">$0</b><span id="rate">+$0/сек</span></div>
+      <div class="order">
+        <div class="t"><span id="oname">№1</span><span id="ocount">0/0</span></div>
+        <div class="bar"><i id="obar"></i></div>
+        <small><span id="osub">Сложность: эпическая</span> · <span id="sets">собрано: 0</span> <span id="boost"></span></small>
+      </div>
+    </div>
+    <button id="menuBtn" aria-label="Меню">МЕНЮ</button>
+    <div id="clock"><b id="ctime">06:00</b><span id="cday">день 1</span></div>
+    <div id="dark"></div>
+    <button id="sleepBtn" class="pill" type="button" hidden>Лечь спать</button>
+    <div id="pills"></div>
+    <div id="toast"></div>
+    <div id="hint">ТАПАЙ, ЧТОБЫ СОБИРАТЬ</div>
+  </div>
+  <section id="shop">
+    <h2>Прокачка <small id="mot">мотивация 100%</small></h2>
+    <div id="list"></div>
+  </section>
+</div>
+
+<div class="modal" id="start">
+  <div class="card">
+    <h1>Инженер-конструктор 3000</h1>
+    <p>Вы — инженер-конструктор. Вам приходят наборы. Вы их собираете.</p>
+    <p style="opacity:.7">Симулятор карьеры, которую вы уже видели в 400 других играх.</p>
+    <div class="load"><i id="lbar"></i></div>
+    <p id="ltext" style="font-size:13px;opacity:.75">Генерация уникального геймплея…</p>
+    <div class="menu">
+      <button class="big" id="go" disabled>Загрузка…</button>
+      <button class="big alt" id="cont" hidden>Продолжить</button>
+      <button class="big alt" data-lb>Таблица лидеров</button>
+      <button class="big alt" data-open="how">Как играть</button>
+      <button class="big alt" data-open="set">Настройки</button>
+      <button class="big alt" data-open="cred">Титры</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pause" hidden>
+  <div class="card">
+    <h1>Пауза</h1>
+    <p id="pinfo">Инженер ждёт. Наборы тоже.</p>
+    <div class="menu">
+      <button class="big" id="resume">Продолжить</button>
+      <button class="big alt" data-lb>Таблица лидеров</button>
+      <button class="big alt" data-open="how">Как играть</button>
+      <button class="big alt" data-open="set">Настройки</button>
+      <button class="big alt" id="restart">Начать заново</button>
+      <button class="big alt" id="tomenu">Выйти в меню</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="panel" hidden>
+  <div class="card">
+    <h1 id="ptitle"></h1>
+    <div id="pbody"></div>
+    <button class="big" id="pback">Назад</button>
+  </div>
+</div>
+
+<div class="modal" id="night" hidden>
+  <div class="card">
+    <div class="moon">Zzz</div>
+    <h1 id="ntitle">Инженер спит</h1>
+    <p id="ntext">Ему снятся наборы.</p>
+    <div class="load"><i id="nbar"></i></div>
+  </div>
+</div>
+
+<div class="modal" id="ad" hidden>
+  <div class="card">
+    <p style="font-weight:900">РЕКЛАМА</p>
+    <div class="adbox">ИНЖЕНЕР-КОНСТРУКТОР 3000<small>Новая игра! Собирайте наборы! Прокачивайтесь! (Это та же игра.)</small></div>
+    <p id="adt">Награда через 5…</p>
+    <button class="big" id="adclose" disabled>Подождите</button>
+  </div>
+</div>
+
+<div class="modal" id="end" hidden>
+  <div class="card">
+    <h1>Вы делегировали себя</h1>
+    <p>Наборы собираются сами. Деньги приходят сами. Инженер больше не нужен — он просто стоит в T-позе.</p>
+    <div class="stats" id="estats"></div>
+    <p id="eplace"></p>
+    <button class="big alt" data-lb>Таблица лидеров</button>
+    <a class="big" id="share" href="https://t.me/share/url" target="_blank" rel="noopener">Скинуть другу в Telegram</a>
+    <button class="big alt" id="again">Ещё одна смена</button>
+    <button class="big alt" id="stay">Смотреть на число</button>
+  </div>
+</div>
+
+<div class="modal" id="lb" hidden>
+  <div class="card lb">
+    <h1>Таблица лидеров</h1>
+    <p id="lbInfo">Загружаем таблицу…</p>
+    <form id="lbForm" hidden autocomplete="off">
+      <input id="lbNick" maxlength="20" placeholder="Ваше имя в таблице" aria-label="Имя в таблице">
+      <button type="submit">Сохранить</button>
+    </form>
+    <ol id="lbList"></ol>
+    <div class="lbrow">
+      <a class="big" id="lbShare" href="https://t.me/share/url?url=https%3A%2F%2Fchroncut.github.io%2Finzhener-konstruktor-3000%2F" target="_blank" rel="noopener">Позвать в Telegram</a>
+      <button class="big alt" id="lbCopy" type="button">Копировать ссылку</button>
+    </div>
+    <button class="big alt" id="lbBack" type="button">Назад</button>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
