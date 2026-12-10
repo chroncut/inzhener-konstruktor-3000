@@ -25,3 +25,28 @@ create policy "каждый обновляет свою строку" on public.
 grant usage on schema public to anon, authenticated;
 grant select on public.scores to anon, authenticated;
 grant insert, update on public.scores to authenticated;
+
+-- ===== Мини-игры «Корпоративный досуг»: лучший результат игрока в каждой игре =====
+create table if not exists public.mini_scores (
+  id uuid not null references auth.users on delete cascade,
+  game text not null check (game in ('fly','match','run','tower','catch')),
+  nick text not null check (char_length(nick) between 1 and 20),
+  score integer not null check (score >= 0),
+  updated_at timestamptz not null default now(),
+  primary key (id, game)
+);
+-- потолки, выше которых честно не набрать
+alter table public.mini_scores drop constraint if exists mini_scores_cap;
+alter table public.mini_scores add constraint mini_scores_cap check (score <= case game
+  when 'fly' then 3000 when 'match' then 60000 when 'run' then 200000 when 'tower' then 3000 when 'catch' then 5000 end);
+create index if not exists mini_scores_top on public.mini_scores (game, score desc);
+
+alter table public.mini_scores enable row level security;
+drop policy if exists "все читают" on public.mini_scores;
+drop policy if exists "каждый пишет свою строку" on public.mini_scores;
+drop policy if exists "каждый обновляет свою строку" on public.mini_scores;
+create policy "все читают" on public.mini_scores for select using (true);
+create policy "каждый пишет свою строку" on public.mini_scores for insert with check (auth.uid() = id);
+create policy "каждый обновляет свою строку" on public.mini_scores for update using (auth.uid() = id) with check (auth.uid() = id);
+grant select on public.mini_scores to anon, authenticated;
+grant insert, update on public.mini_scores to authenticated;

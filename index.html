@@ -120,6 +120,33 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3e7cf;color:var(--in
 .lbrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lbrow .big{margin-top:10px;font-size:16px}
 #eplace{font-weight:900}
+#mini{position:fixed;inset:0;z-index:60;background:var(--y);display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
+#mini[hidden]{display:none}
+#mini header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#mini header h2{flex:1;margin:0;font:900 20px Rubik;color:var(--ink);text-align:center}
+#mini header button{min-width:48px;min-height:44px;border:3px solid var(--ink);border-radius:10px;background:#fff;font:900 15px Rubik;color:var(--ink);cursor:pointer}
+#mWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#mWrap[hidden],#mHub[hidden],#mOver[hidden],#moForm[hidden]{display:none}
+#mCv{border:4px solid var(--ink);border-radius:14px;touch-action:none;background:#efe3c8;display:block}
+#mHub{flex:1;overflow-y:auto;display:grid;gap:8px;align-content:start;max-width:520px;width:100%;margin:0 auto}
+#mHub>p{margin:0 0 4px;text-align:center;font-weight:700;color:var(--ink)}
+.mcard{display:grid;gap:3px;text-align:left;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:12px 14px;cursor:pointer;color:var(--ink);font:500 14px Rubik;box-shadow:0 4px 0 var(--ink)}
+.mcard b{font:900 19px Rubik}
+.mcard em{font-style:normal;font-weight:700;color:var(--r);font-size:13px}
+.mcard:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#mOver{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(22,19,12,.55);z-index:2;padding:10px}
+#mOver .card{max-height:100%;overflow-y:auto}
+#moPic canvas{height:130px;width:auto;display:block;margin:0 auto}
+#moScore{font:900 40px Rubik;margin:4px 0}
+#moForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+#moForm input{min-height:48px;border:3px solid var(--ink);border-radius:10px;padding:0 12px;font:700 16px Rubik;-webkit-user-select:text;user-select:text}
+#moForm button{min-height:48px;border:3px solid var(--ink);border-radius:10px;background:var(--b);color:#fff;font:900 15px Rubik;padding:0 14px}
+.big.fun{background:var(--b);color:#fff}
+#lb{z-index:70}
+#lbTabs{display:flex;gap:5px;overflow-x:auto;margin-top:8px;padding-bottom:3px}
+#lbTabs[hidden]{display:none}
+#lbTabs button{flex:0 0 auto;min-height:38px;border:3px solid var(--ink);border-radius:999px;background:#fff;font:700 13px Rubik;padding:0 12px;color:var(--ink);cursor:pointer}
+#lbTabs button.on{background:var(--ink);color:#fff}
 @media (min-width:900px){
   #app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:1fr}
   #shop{height:100%;border-top:0;border-left:4px solid var(--ink)}
@@ -162,6 +189,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3e7cf;color:var(--in
     <div class="menu">
       <button class="big" id="go" disabled>Загрузка…</button>
       <button class="big alt" id="cont" hidden>Продолжить</button>
+      <button class="big fun" data-mini hidden>Корпоративный досуг</button>
       <button class="big alt" data-lb>Таблица лидеров</button>
       <button class="big alt" data-open="how">Как играть</button>
       <button class="big alt" data-open="set">Настройки</button>
@@ -176,6 +204,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3e7cf;color:var(--in
     <p id="pinfo">Инженер ждёт. Наборы тоже.</p>
     <div class="menu">
       <button class="big" id="resume">Продолжить</button>
+      <button class="big fun" data-mini hidden>Корпоративный досуг</button>
       <button class="big alt" data-lb>Таблица лидеров</button>
       <button class="big alt" data-open="how">Как играть</button>
       <button class="big alt" data-open="set">Настройки</button>
@@ -217,6 +246,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3e7cf;color:var(--in
     <p>Наборы собираются сами. Деньги приходят сами. Инженер больше не нужен — он просто стоит в T-позе.</p>
     <div class="stats" id="estats"></div>
     <p id="eplace"></p>
+    <button class="big fun" data-mini>Открыт «Корпоративный досуг»</button>
     <button class="big alt" data-lb>Таблица лидеров</button>
     <a class="big" id="share" href="https://t.me/share/url" target="_blank" rel="noopener">Скинуть другу в Telegram</a>
     <button class="big alt" id="again">Ещё одна смена</button>
@@ -227,6 +257,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3e7cf;color:var(--in
 <div class="modal" id="lb" hidden>
   <div class="card lb">
     <h1>Таблица лидеров</h1>
+    <div id="lbTabs" hidden></div>
     <p id="lbInfo">Загружаем таблицу…</p>
     <form id="lbForm" hidden autocomplete="off">
       <input id="lbNick" maxlength="20" placeholder="Ваше имя в таблице" aria-label="Имя в таблице">
@@ -238,6 +269,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3e7cf;color:var(--in
       <button class="big alt" id="lbCopy" type="button">Копировать ссылку</button>
     </div>
     <button class="big alt" id="lbBack" type="button">Назад</button>
+  </div>
+</div>
+
+<div id="mini" hidden>
+  <header><button id="mClose" type="button" aria-label="Назад">←</button><h2 id="mTitle">Корпоративный досуг</h2><span style="width:48px"></span></header>
+  <div id="mHub" hidden><p>Вы делегировали себя. Теперь у вас есть время на тимбилдинг.</p><div id="mList" style="display:grid;gap:8px"></div></div>
+  <div id="mWrap" hidden><canvas id="mCv" width="420" height="760"></canvas>
+    <div id="mOver" hidden><div class="card">
+      <h1 style="font-size:22px" id="moWhy"></h1><div id="moPic"></div>
+      <div id="moScore"></div><p id="moBest" style="font-weight:700"></p><p id="moPlace"></p>
+      <form id="moForm" hidden autocomplete="off"><input id="moNick" maxlength="20" placeholder="Ваше имя в таблице" aria-label="Имя в таблице"><button type="submit">В таблицу</button></form>
+      <button class="big" id="moAgain" type="button">Ещё раз</button>
+      <a class="big alt" id="moShare" href="#" target="_blank" rel="noopener">Похвастаться в Telegram</a>
+      <button class="big alt" id="moLb" type="button">Таблица рекордов</button>
+      <button class="big alt" id="moHub" type="button">Другие игры</button>
+    </div></div>
   </div>
 </div>
 

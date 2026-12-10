@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { UPG, newState, derive, cost, maxed } from './econ.js';
 import { SB_URL, SB_KEY, SITE_URL } from './config.js';
+import { setupMini, MINI_GAMES } from './mini.js';
 
 // Ссылка для кнопки «Скинуть другу». Пусто — берётся адрес страницы.
 const SHARE_URL = SITE_URL;
@@ -447,7 +448,7 @@ function buy(u) {
   S.money -= c; S.lv[u.id]++; D = derive(S); sfx('buy');
   const j = JOKES[u.id]; toast(j[Math.min(l, j.length - 1)]);
   if (u.id === 'ai' && l === 0) { flyers = []; landed = assigned; toast('Отдел кадров: «Вы больше не нужны». Танцуйте.'); }
-  if (u.id === 'delegate') setTimeout(showEnd, 3500);
+  if (u.id === 'delegate') { unlockMini(); setTimeout(showEnd, 3500); }
   ui(true);
 }
 let uiT = 0;
@@ -801,6 +802,8 @@ function brag() {
 function lbRender() {
   const box = document.getElementById('lbList'); if (!box) return;
   const info = $('lbInfo'), form = $('lbForm');
+  renderTabs();
+  if (LB.tab && LB.tab !== 'main') return miniRender();
   box.textContent = '';
   if (LB.state === 'loading') { info.textContent = 'Загружаем таблицу…'; form.hidden = true; return; }
   if (LB.state === 'off') { info.textContent = 'Таблица сейчас недоступна — проверьте интернет и откройте её ещё раз. Игра работает и без неё.'; form.hidden = true; return; }
@@ -821,8 +824,8 @@ function lbRender() {
   $('lbShare').href = shareLink(brag());
   const ep = $('eplace'); if (ep) ep.textContent = p && ended ? `Вы на ${p}-м месте в таблице лидеров.` : '';
 }
-function openLB() { $('lb').hidden = false; lbRender(); if (LB.sb) lbFetch().then(lbSubmit).catch(() => {}); }
-document.addEventListener('click', e => { if (e.target.closest('[data-lb]')) openLB(); });
+function openLB(tab) { LB.tab = tab && miniOpen() ? tab : 'main'; $('lb').hidden = false; lbRender(); if (LB.sb) lbFetch().then(lbSubmit).catch(() => {}); }
+document.addEventListener('click', e => { if (e.target.closest('[data-lb]')) openLB(); if (e.target.closest('[data-mini]')) MINI.open(); });
 $('lbBack').addEventListener('click', () => { $('lb').hidden = true; });
 $('lbForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -836,3 +839,46 @@ $('lbCopy').addEventListener('click', async () => {
   catch (_) { toast('Не получилось скопировать. Ссылка: ' + SHARE_LINK); }
 });
 lbRender();
+
+// ---------- Корпоративный досуг (мини-игры, mini.js) ----------
+const MKEY = 'engineer3000.mini.v1';
+function miniOpen() { if (location.hash === '#debug') return true; try { return localStorage.getItem(MKEY) === '1'; } catch (_) { return false; } }
+function unlockMini() { try { localStorage.setItem(MKEY, '1'); } catch (_) {} showMiniBtns(); }
+function showMiniBtns() { const on = miniOpen(); document.querySelectorAll('[data-mini]').forEach(b => { b.hidden = !on; }); }
+let wasPaused = false;
+const MINI = setupMini({
+  sfx: k => { try { sfx(k); } catch (_) {} },
+  pauseMain() { wasPaused = paused; paused = true; renderer.setAnimationLoop(null); },
+  resumeMain() { renderer.setAnimationLoop(loop); paused = wasPaused; },
+  getLB: () => LB,
+  setNick(v) { LB.nick = v; try { localStorage.setItem(NKEY, v); } catch (_) {} $('lbNick').value = v; },
+  shareLink,
+  openLB: id => openLB(id),
+});
+function renderTabs() {
+  const t = $('lbTabs'); if (!miniOpen()) { t.hidden = true; LB.tab = 'main'; return; }
+  t.hidden = false; t.textContent = '';
+  for (const [id, name] of [['main', 'Карьера'], ...MINI_GAMES.map(m => [m.id, m.short])]) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = name; if ((LB.tab || 'main') === id) b.className = 'on';
+    b.addEventListener('click', () => { LB.tab = id; lbRender(); }); t.append(b);
+  }
+}
+let miniReq = 0;
+async function miniRender() {
+  const id = LB.tab, box = $('lbList'), info = $('lbInfo'); $('lbForm').hidden = true; box.textContent = '';
+  if (LB.state !== 'ok') { info.textContent = LB.state === 'loading' ? 'Загружаем таблицу…' : 'Таблица сейчас недоступна.'; return; }
+  info.textContent = 'Загружаем рекорды…'; const my = ++miniReq;
+  const r = await MINI.fetchTop(id); if (my !== miniReq || LB.tab !== id) return;
+  if (r.err) { info.textContent = 'Таблица рекордов мини-игр пока не настроена.'; return; }
+  const p = r.rows.findIndex(x => x.id === LB.id) + 1;
+  info.textContent = p ? `Вы на ${p}-м месте.` : 'Сыграйте — лучший результат попадёт сюда.';
+  if (!r.rows.length) { const e = document.createElement('p'); e.className = 'lbe'; e.textContent = 'Пока пусто. Станьте первым.'; box.append(e); return; }
+  r.rows.forEach((x, i) => {
+    const li = document.createElement('li'); if (x.id === LB.id) li.className = 'me';
+    const n = document.createElement('b'); n.textContent = i + 1;
+    const nm = document.createElement('span'); nm.textContent = x.nick;
+    const v = document.createElement('em'); v.textContent = MINI.UNITS[id](x.score);
+    li.append(n, nm, v); box.append(li);
+  });
+}
+showMiniBtns();
