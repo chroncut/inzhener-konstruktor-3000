@@ -4,3 +4,5 @@
 
 - Статический сайт (GitHub Pages), 3D — three.js.
 - Таблица лидеров — Supabase: анонимный вход, таблица `scores` (схема и правила доступа в `supabase.sql`), ключи в `config.js`.
+
+Фоны мини-игр (assets/mini/bg) отрендерены в Blender; текстуры, HDRI и модели — Poly Haven (CC0).
