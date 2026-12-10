@@ -46,10 +46,13 @@ export function setupMini(ctx) {
       else if (gg > r && gg > b) d[i + 1] = Math.max(r, b); } // убрать зелёную кайму
     x.putImageData(im, 0, 0); return c;
   }
-  for (const n of ['fly', 'run', 'catch', 'tower', 'cheer', 'fail', 'boss', 'coffee', 'papers']) {
+  // какие PNG реально лежат в assets/mini (чтобы не было 404 на отсутствующие)
+  const HAVE = ['fly', 'run', 'tower', 'cheer', 'fail', 'boss', 'coffee', 'papers'];
+  const HAVE_BG = [];
+  for (const n of HAVE) {
     const im = new Image(); im.onload = () => { SPR[n] = trim(keyGreen(im)); SPR[n].real = true; }; im.src = `assets/mini/${n}.png`;
   }
-  for (const n of ['bg-fly', 'bg-run', 'bg-tower']) { const im = new Image(); im.onload = () => { SPR[n] = im; }; im.src = `assets/mini/${n}.png`; }
+  for (const n of HAVE_BG) { const im = new Image(); im.onload = () => { SPR[n] = im; }; im.src = `assets/mini/${n}.png`; }
   function setHero(map) { for (const k in map) if (!SPR[k] || !SPR[k].real) SPR[k] = trim(map[k]); }
   function spr(name, cx, bottom, h, flip) {
     const s = SPR[name]; if (!s) return false;
@@ -150,9 +153,9 @@ export function setupMini(ctx) {
       g.fillStyle = '#7a6a58'; g.fillRect(0, 700, W, 60); g.fillStyle = INK; g.fillRect(0, 700, W, 4);
       // инженер с пропеллером
       g.save(); g.translate(this.px, this.y); g.rotate(Math.max(-0.5, Math.min(0.9, this.vy / 900)));
-      if (!spr('fly', 0, 40, 86)) stub('fly', 0, 40, 86);
-      const pw = 34 * Math.abs(Math.sin(this.t * 40)) + 6;
-      g.fillStyle = RD; g.fillRect(-2, -58, 4, 12); g.fillStyle = Y; g.beginPath(); g.ellipse(0, -58, pw, 5, 0, 0, 7); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+      if (!spr('fly', 4, 34, 76)) { stub('fly', 0, 40, 86);
+        const pw = 34 * Math.abs(Math.sin(this.t * 40)) + 6;
+        g.fillStyle = RD; g.fillRect(-2, -58, 4, 12); g.fillStyle = Y; g.beginPath(); g.ellipse(0, -58, pw, 5, 0, 0, 7); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); }
       g.restore();
       if (!this.on) text('Тапни, чтобы взлететь', W / 2, 560, 26, '#fff', 'center', INK);
       text(String(this.score), W / 2, 90, 64, '#fff', 'center', INK);
@@ -259,7 +262,7 @@ export function setupMini(ctx) {
         else stub('coffee', x, y - 20 * f, 80 * f); }
       const jh = this.jt > 0 ? Math.sin((0.7 - this.jt) / 0.7 * Math.PI) : 0;
       g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(this.sx(this.lx, 0), 748, 44 * (1 - jh * 0.4), 10, 0, 0, 7); g.fill();
-      if (!spr('run', this.sx(this.lx, 0), 745 - jh * 130, 190)) stub('run', this.sx(this.lx, 0), 745 - jh * 130, 190);
+      if (!spr('run', this.sx(this.lx, 0), 745 - jh * 130, 220)) stub('run', this.sx(this.lx, 0), 745 - jh * 130, 190);
       text(`${Math.floor(this.d)} м`, W / 2, 70, 50, '#fff', 'center', INK);
     },
   };
@@ -325,7 +328,7 @@ export function setupMini(ctx) {
       for (const o of this.it) { g.save(); g.translate(o.x, o.y); g.rotate(o.r * 0.3);
         if (o.dl) { g.fillStyle = INK; rr(-46, -16, 92, 36, 8); g.fill(); g.fillStyle = RD; rr(-46, -20, 92, 36, 8); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); text(o.label, 0, -2, 18, '#fff'); }
         else brick(-20, -20, 40, o.c); g.restore(); }
-      if (!spr('catch', this.x, 748, 200)) { stub('catch', this.x, 748, 200); box(this.x - 52, 640, 104, 44, '#c9a46a', ''); }
+      if (!spr('catch', this.x, 748, 200)) { if (!spr('tower', this.x, 750, 210)) stub('catch', this.x, 748, 200); box(this.x - 56, 628, 112, 50, '#c9a46a', 'НАБОР'); }
       text(String(this.score), W / 2, 70, 54, '#fff', 'center', INK);
       for (let i = 0; i < 3; i++) { g.fillStyle = i < 3 - this.miss ? RD : 'rgba(0,0,0,.25)'; rr(W - 40 - i * 34, 112, 26, 26, 6); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
       text('жизни', W - 74, 150, 13, INK);
