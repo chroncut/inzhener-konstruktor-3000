@@ -15,7 +15,7 @@ const BRAG = {
 export const MINI_GAMES = [
   { id: 'fly', title: 'Летучий инженер', short: 'Летучий', desc: 'Тап — взмах пропеллером. Пролетайте между стопками наборов.' },
   { id: 'match', title: 'Три одинаковых', short: 'Три в ряд', desc: 'Меняйте детали местами, собирайте по три. 60 секунд синергии.' },
-  { id: 'run', title: 'Бесконечная планёрка', short: 'Планёрка', desc: 'Свайпы — дорожки, вверх — прыжок. Не попадитесь начальнику.' },
+  { id: 'run', title: 'Бесконечная планёрка', short: 'Планёрка', desc: 'Тап слева или справа — сменить дорожку, свайп вверх — прыжок. Не попадитесь начальнику.' },
   { id: 'tower', title: 'Башня из наборов', short: 'Башня', desc: 'Тап ставит коробку. Всё, что свисает, отрезается.' },
   { id: 'catch', title: 'Поймай дедлайн', short: 'Дедлайн', desc: 'Водите пальцем, ловите детали. «Срочно!» и «Вчера!» не ловить.' },
 ];
@@ -192,7 +192,7 @@ export function setupMini(ctx) {
 
   const FLY = {
     init() { this.y = 380; this.vy = 0; this.px = 120; this.st = []; this.sp = 0; this.score = 0; this.on = false; this.t = 0; this.seen = false; this.sc = 0; this.flapT = 0; this.dead = false; this.spin = 0; },
-    flap() { if (!this.on) this.on = true; this.vy = -430; ctx.sfx('tap'); this.flapT = 0.22; emit('dust', this.px - 18, this.y + 22, 5, { ang: 2.4, spread: 0.6, smin: 60, smax: 140, r: 6, col: 'rgba(255,255,255,.8)', life: 0.5 }); },
+    flap() { if (!this.on) this.on = true; this.vy = -430; ctx.sfx('flap'); this.flapT = 0.22; emit('dust', this.px - 18, this.y + 22, 5, { ang: 2.4, spread: 0.6, smin: 60, smax: 140, r: 6, col: 'rgba(255,255,255,.8)', life: 0.5 }); },
     down() { this.flap(); }, key(k) { if (k === ' ' || k === 'ArrowUp') this.flap(); },
     crash() { this.dead = true; this.vy = -380; emit('spark', this.px, this.y, 14, { smin: 120, smax: 320, r: 9, col: Y, life: 0.6 }); emit('sheet', this.px, this.y, 8, { smin: 80, smax: 260, r: 6, g: 300, life: 1.4 }); ring(this.px, this.y, '#fff', 80); },
     after(dt) { if (!this.dead) return; this.vy += 1500 * dt; this.y = Math.min(690, this.y + this.vy * dt); this.spin += dt * 9; },
@@ -203,7 +203,7 @@ export function setupMini(ctx) {
       this.vy += 1350 * dt; this.y += this.vy * dt;
       if ((this.sp -= dt) <= 0) { this.sp = 1.35; this.st.push({ x: W + 20, gy: rnd(230, 560), gap: Math.max(170, 215 - this.score * 0.6), pass: false, c: Math.floor(rnd(0, 5)) }); }
       for (const s of this.st) { s.x -= 185 * dt;
-        if (!s.pass && s.x + 78 < this.px - 20) { s.pass = true; this.score++; ctx.sfx('cash'); if (this.score === 50) say('Вы видели всё', W / 2, 300, '#fff', 40, 3); } }
+        if (!s.pass && s.x + 78 < this.px - 20) { s.pass = true; this.score++; ctx.sfx('coin'); if (this.score === 50) say('Вы видели всё', W / 2, 300, '#fff', 40, 3); } }
       this.st = this.st.filter(s => s.x > -100);
       const top = this.y - 30, bot = this.y + 26, l = this.px - 22, r = this.px + 22;
       if (bot > 700 || top < -40) { this.crash(); return over(this.score, 'Инженер врезался в план продаж'); }
@@ -247,14 +247,14 @@ export function setupMini(ctx) {
       if (to.r >= 0 && to.r < this.R && to.c >= 0 && to.c < this.C) this.trySwap(this.drag, to); this.drag = null; this.sel = null; },
     up() { this.drag = null; },
     swap(a, b) { const t = this.b[a.r][a.c]; this.b[a.r][a.c] = this.b[b.r][b.c]; this.b[b.r][b.c] = t; },
-    trySwap(a, b) { this.swap(a, b); if (!this.find().length) { this.swap(a, b); this.shakeT = 0.25; ctx.sfx('buy'); return; } this.combo = 0; this.resolve(); },
+    trySwap(a, b) { this.swap(a, b); if (!this.find().length) { this.swap(a, b); this.shakeT = 0.25; ctx.sfx('nope'); return; } this.combo = 0; this.resolve(); },
     find() { const m = new Set(), B = this.b;
       for (let r = 0; r < this.R; r++) for (let c = 0; c < this.C - 2; c++) { const k = B[r][c].k; if (k >= 0 && B[r][c + 1].k === k && B[r][c + 2].k === k) { m.add(r * 9 + c); m.add(r * 9 + c + 1); m.add(r * 9 + c + 2); } }
       for (let c = 0; c < this.C; c++) for (let r = 0; r < this.R - 2; r++) { const k = B[r][c].k; if (k >= 0 && B[r + 1][c].k === k && B[r + 2][c].k === k) { m.add(r * 9 + c); m.add((r + 1) * 9 + c); m.add((r + 2) * 9 + c); } }
       return [...m]; },
     resolve() {
       const m = this.find(); if (!m.length) { this.combo = 0; if (!this.hasMove()) this.shuffle(); return; }
-      this.combo++; const add = m.length * 10 * this.combo; this.score += add; ctx.sfx('cash');
+      this.combo++; const add = m.length * 10 * this.combo; this.score += add; ctx.sfx(this.combo > 1 ? 'perfect' : 'match');
       const words = ['Синергия!', 'Оптимизация!', 'KPI!', 'Масштабирование!', 'Дисрапт!'];
       if (this.combo >= 2 || m.length >= 5) say(words[Math.min(words.length - 1, this.combo - 1 + (m.length >= 5 ? 1 : 0))], W / 2, 140, Y, 36);
       for (const i of m) this.b[Math.floor(i / 9)][i % 9].k = -1;
@@ -289,19 +289,19 @@ export function setupMini(ctx) {
   };
 
   const RUN = {
-    init() { this.lane = 0; this.lx = 0; this.jt = 0; this.v = 11; this.d = 0; this.o = []; this.sp = 1; this.t = 0; this.bonus = 0; this.ph = 0; this.step = 0; this.landT = 0; this.fallT = 0; this.why = ''; },
-    left() { this.lane = Math.max(-1, this.lane - 1); }, right() { this.lane = Math.min(1, this.lane + 1); },
-    jump() { if (this.jt <= 0) { this.jt = 0.7; ctx.sfx('tap'); emit('dust', this.sx(this.lx, 0), 742, 6, { ang: -Math.PI / 2, spread: 1.4, smin: 40, smax: 120, r: 7, col: 'rgba(200,200,205,.7)' }); } },
+    init() { this.lane = 0; this.lx = 0; this.jt = 0; this.v = 11; this.d = 0; this.o = []; this.sp = 1; this.t = 0; this.bonus = 0; this.ph = 0; this.step = 0; this.landT = 0; this.fallT = 0; this.why = ''; this.hintT = 5; },
+    left() { if (this.lane > -1) ctx.sfx('swap', 0.6); this.lane = Math.max(-1, this.lane - 1); }, right() { if (this.lane < 1) ctx.sfx('swap', 0.6); this.lane = Math.min(1, this.lane + 1); },
+    jump() { if (this.jt <= 0) { this.jt = 0.7; ctx.sfx('jump'); emit('dust', this.sx(this.lx, 0), 742, 6, { ang: -Math.PI / 2, spread: 1.4, smin: 40, smax: 120, r: 7, col: 'rgba(200,200,205,.7)' }); } },
     swipe(d) { if (d === 'left') this.left(); else if (d === 'right') this.right(); else if (d === 'up') this.jump(); },
-    tap(x) { if (x < 140) this.left(); else if (x > 280) this.right(); else this.jump(); },
+    tap(x) { this.hintT = 0; if (x < W / 2) this.left(); else this.right(); },
     key(k) { if (k === 'ArrowLeft') this.left(); else if (k === 'ArrowRight') this.right(); else if (k === ' ' || k === 'ArrowUp') this.jump(); },
     f(z) { return 1 / (1 + z * 0.2); }, sy(z) { return 430 + 315 * this.f(z); }, sx(l, z) { return W / 2 + l * 150 * this.f(z); },
     update(dt) {
       this.t += dt; this.v = Math.min(30, 11 + this.t * 0.22); this.d += this.v * dt; this.lx += (this.lane - this.lx) * Math.min(1, dt * 14);
-      if (this.jt > 0) { this.jt -= dt; if (this.jt <= 0) { this.landT = 0.2; emit('dust', this.sx(this.lx, 0), 744, 10, { ang: -Math.PI / 2, spread: 1.6, smin: 60, smax: 170, r: 7, col: 'rgba(200,200,205,.75)' }); } }
+      if (this.jt > 0) { this.jt -= dt; if (this.jt <= 0) { this.landT = 0.2; ctx.sfx('land'); emit('dust', this.sx(this.lx, 0), 744, 10, { ang: -Math.PI / 2, spread: 1.6, smin: 60, smax: 170, r: 7, col: 'rgba(200,200,205,.75)' }); } }
       if (this.landT > 0) this.landT -= dt;
       this.ph += dt * (7 + this.v * 0.28); const stp = Math.floor(this.ph / Math.PI);
-      if (stp !== this.step) { this.step = stp; if (this.jt <= 0) emit('dust', this.sx(this.lx, 0) + (stp % 2 ? 14 : -14), 744, 2, { ang: -Math.PI / 2, spread: 1.2, smin: 20, smax: 60, r: 5, col: 'rgba(210,210,215,.6)', life: 0.45 }); }
+      if (stp !== this.step) { this.step = stp; if (this.jt <= 0) ctx.sfx('step'); if (this.jt <= 0) emit('dust', this.sx(this.lx, 0) + (stp % 2 ? 14 : -14), 744, 2, { ang: -Math.PI / 2, spread: 1.2, smin: 20, smax: 60, r: 5, col: 'rgba(210,210,215,.6)', life: 0.45 }); }
       for (const o of this.o) if (o.type === 'papers' && o.z < 8 && o.z > 0 && Math.random() < dt * 4) { const f = this.f(o.z); emit('sheet', this.sx(o.lane, o.z), this.sy(o.z) - 100 * f, 1, { ang: -Math.PI / 2, spread: 1, smin: 60, smax: 160, r: 6 * f + 2, g: 220, life: 1.1 }); }
       if ((this.sp -= dt) <= 0) { this.sp = Math.max(0.45, 1.05 - this.t * 0.012);
         const free = Math.floor(rnd(-1, 2)); const ls = [-1, 0, 1].filter(l => l !== free); const l = ls[Math.floor(rnd(0, 2))];
@@ -311,8 +311,8 @@ export function setupMini(ctx) {
       for (const o of this.o) { o.z -= this.v * dt;
         if (!o.hit && o.z < 0.7 && o.z > -0.6 && o.lane === Math.round(this.lx)) {
           if (o.type === 'boss') { ring(this.sx(this.lx, 0), 600, RD, 90); emit('spark', this.sx(this.lx, 0), 600, 12, { smin: 100, smax: 280, r: 9, col: RD }); return over(Math.floor(this.d), 'Вас позвали на созвон. «На минутку»'); }
-          if (o.type === 'papers' && jh < 0.35) { emit('sheet', this.sx(this.lx, 0), 640, 26, { ang: -Math.PI / 2, spread: 1.3, smin: 120, smax: 420, r: 9, g: 380, life: 1.8 }); return over(Math.floor(this.d), 'Утонули в бумагах'); }
-          if (o.type === 'coffee') { o.hit = true; this.d += 40; say('Кофе! +40 м', W / 2, 300, Y, 32); ctx.sfx('cash'); emit('spark', this.sx(this.lx, 0), 640, 14, { smin: 90, smax: 260, r: 9, col: Y }); ring(this.sx(this.lx, 0), 640, Y, 80); } } }
+          if (o.type === 'papers' && jh < 0.35) { ctx.sfx('paper'); emit('sheet', this.sx(this.lx, 0), 640, 26, { ang: -Math.PI / 2, spread: 1.3, smin: 120, smax: 420, r: 9, g: 380, life: 1.8 }); return over(Math.floor(this.d), 'Утонули в бумагах'); }
+          if (o.type === 'coffee') { o.hit = true; this.d += 40; say('Кофе! +40 м', W / 2, 300, Y, 32); ctx.sfx('coin'); emit('spark', this.sx(this.lx, 0), 640, 14, { smin: 90, smax: 260, r: 9, col: Y }); ring(this.sx(this.lx, 0), 640, Y, 80); } } }
       this.o = this.o.filter(o => o.z > -2 && !o.hit);
     },
     draw() {
@@ -352,6 +352,11 @@ export function setupMini(ctx) {
         const o = { flip: !air && this.step % 2 === 1, rot: lean + (air ? 0 : Math.sin(this.ph) * 0.04), sx: 1 + 0.1 * lk - 0.06 * tk, sy: 1 - 0.14 * lk + 0.1 * tk + (air ? 0 : Math.abs(Math.cos(this.ph)) * 0.03) };
         if (!sprA('run', px, 745 - jh * 130 - bob, 220, o)) stub('run', px, 745 - jh * 130, 190); }
       text(`${Math.floor(this.d)} м`, W / 2, 70, 50, '#fff', 'center', INK);
+      if (this.hintT > 0) { this.hintT -= 1 / 60; const a = Math.min(1, this.hintT); g.save(); g.globalAlpha = a * 0.9;
+        g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 430, W / 2 - 2, 330); g.fillRect(W / 2 + 2, 430, W / 2 - 2, 330);
+        text('◀', W / 4, 560, 56, '#fff', 'center', INK); text('▶', W * 3 / 4, 560, 56, '#fff', 'center', INK);
+        text('тап слева', W / 4, 620, 18, '#fff', 'center', INK); text('тап справа', W * 3 / 4, 620, 18, '#fff', 'center', INK);
+        text('свайп вверх — прыжок', W / 2, 380, 22, Y, 'center', INK); g.restore(); }
     },
   };
 
@@ -360,11 +365,11 @@ export function setupMini(ctx) {
     init() { this.st = [{ x: 100, w: 220 }]; this.cur = { x: -40, w: 220, dir: 1 }; this.sp = 190; this.cam = 0; this.fall = []; this.score = 0; this.lost = false; this.hop = 0; this.hopMax = 0.35; this.sad = 0; },
     place() {
       if (this.lost) return; const top = this.st[this.st.length - 1], c = this.cur;
-      let x = c.x, w = c.w; const d = x - top.x; this.perfect = false;
-      if (Math.abs(d) < 5) { x = top.x; say('Идеально!', W / 2, 260, Y, 40); ctx.sfx('cash'); this.hop = this.hopMax = 0.5; this.perfect = true; }
+      let x = c.x, w = c.w; const d = x - top.x; this.perfect = false; ctx.sfx('box');
+      if (Math.abs(d) < 5) { x = top.x; say('Идеально!', W / 2, 260, Y, 40); ctx.sfx('perfect'); this.hop = this.hopMax = 0.5; this.perfect = true; }
       else { const l = Math.max(x, top.x), r = Math.min(x + w, top.x + top.w);
         if (r - l <= 0) { this.lost = true; this.sad = 1; this.fall.push({ x, w, y: this.st.length, vy: 0, rot: 0 }); setTimeout(() => over(this.score, 'Башня кончилась раньше карьеры'), 700); return; }
-        this.fall.push({ x: d > 0 ? r : x, w: d > 0 ? x + w - r : l - x, y: this.st.length, vy: 0, rot: 0 }); x = l; w = r - l; ctx.sfx('tap'); }
+        this.fall.push({ x: d > 0 ? r : x, w: d > 0 ? x + w - r : l - x, y: this.st.length, vy: 0, rot: 0 }); x = l; w = r - l; }
       this.st.push({ x, w, t0: T }); this.score++; if (!this.perfect) { this.hop = this.hopMax = 0.3; }
       { const yy = this.yOf(this.st.length - 1) + this.BH; emit('dust', x + 4, yy, 5, { ang: Math.PI, spread: 0.7, smin: 40, smax: 120, r: 7, col: 'rgba(230,220,200,.8)' }); emit('dust', x + w - 4, yy, 5, { ang: 0, spread: 0.7, smin: 40, smax: 120, r: 7, col: 'rgba(230,220,200,.8)' });
         if (this.perfect) { emit('spark', x + w / 2, yy - 20, 16, { smin: 120, smax: 300, r: 9, col: Y }); ring(x + w / 2, yy - 20, Y, 120); } shake = Math.max(shake, 0.12); }
@@ -423,8 +428,8 @@ export function setupMini(ctx) {
         this.it.push({ x: rnd(40, W - 40), y: -30, vy: rnd(190, 260) + this.t * 4, dl, label: Math.random() < 0.5 ? 'Срочно!' : 'Вчера!', c: PAL[Math.floor(rnd(0, 5))], r: rnd(-0.4, 0.4) }); }
       for (const o of this.it) { o.y += o.vy * dt; o.r += dt;
         if (!o.done && o.y > 552 && o.y < 612 && Math.abs(o.x - this.x) < 50) { o.done = true;
-          if (o.dl) { this.miss++; say(`${o.label} Это был ваш дедлайн`, W / 2, 300, RD, 24); ctx.sfx('buy'); shake = 0.4; this.hurtT = 0.5; emit('spark', this.x, 575, 14, { smin: 100, smax: 300, r: 9, col: RD }); ring(this.x, 575, RD, 90); }
-          else { this.score++; ctx.sfx('cash'); this.gotT = 0.18; emit('spark', this.x, 572, 8, { ang: -Math.PI / 2, spread: 1, smin: 80, smax: 220, r: 7, col: o.c }); if (this.score % 10 === 0) { say(`${this.score}!`, this.x, 480, Y, 40); ring(this.x, 575, Y, 100); } } }
+          if (o.dl) { this.miss++; say(`${o.label} Это был ваш дедлайн`, W / 2, 300, RD, 24); ctx.sfx('deadline'); shake = 0.4; this.hurtT = 0.5; emit('spark', this.x, 575, 14, { smin: 100, smax: 300, r: 9, col: RD }); ring(this.x, 575, RD, 90); }
+          else { this.score++; ctx.sfx('catch'); this.gotT = 0.18; emit('spark', this.x, 572, 8, { ang: -Math.PI / 2, spread: 1, smin: 80, smax: 220, r: 7, col: o.c }); if (this.score % 10 === 0) { say(`${this.score}!`, this.x, 480, Y, 40); ring(this.x, 575, Y, 100); } } }
         if (!o.done && o.y > 735 && !o.dl) { emit('dust', o.x, 740, 6, { ang: -Math.PI / 2, spread: 1.3, smin: 40, smax: 140, r: 6, col: 'rgba(220,210,190,.8)' }); }
         if (!o.done && o.y > H + 20) { o.done = true; if (!o.dl) { this.miss++; say('Промах', o.x, 690, '#fff', 24, 0.8); shake = 0.25; } } }
       this.it = this.it.filter(o => !o.done);
@@ -432,14 +437,14 @@ export function setupMini(ctx) {
     },
     draw() {
       if (!office(T * 14 + 300)) { g.fillStyle = '#efe3c8'; g.fillRect(0, 0, W, H); g.fillStyle = BL; g.fillRect(0, 520, W, 240); g.fillStyle = Y; g.fillRect(0, 514, W, 8); }
-      for (const o of this.it) { g.save(); g.translate(o.x, o.y); g.rotate(o.dl ? Math.sin(T * 6 + o.x) * 0.25 : o.r * 1.4);
-        if (o.dl) g.scale(1 + Math.sin(T * 14) * 0.05, 1 + Math.sin(T * 14) * 0.05);
-        if (o.dl) { g.fillStyle = INK; rr(-46, -16, 92, 36, 8); g.fill(); g.fillStyle = RD; rr(-46, -20, 92, 36, 8); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); text(o.label, 0, -2, 18, '#fff'); }
-        else brick(-20, -20, 40, o.c); g.restore(); }
       const run = Math.min(1, Math.abs(this.vx) / 300), gk = Math.max(0, this.gotT) / 0.18, hk = Math.max(0, this.hurtT) / 0.5;
       shadow(this.x, 750, 40);
       if (!sprA('catch', this.x + (hk ? Math.sin(T * 60) * 5 * hk : 0), 748 - Math.abs(Math.sin(T * 16)) * 5 * run, 240,
         { rot: Math.max(-0.22, Math.min(0.22, this.vx * 0.0006)) + Math.sin(T * 2) * 0.01, sx: 1 + 0.08 * gk, sy: 1 - 0.1 * gk + Math.sin(T * 2.4) * 0.01 })) { if (!spr('tower', this.x, 750, 210)) stub('catch', this.x, 748, 200); box(this.x - 56, 628, 112, 50, '#c9a46a', 'НАБОР'); }
+      for (const o of this.it) { g.save(); g.translate(o.x, o.y); g.rotate(o.dl ? Math.sin(T * 6 + o.x) * 0.25 : o.r * 1.4);
+        if (o.dl) g.scale(1 + Math.sin(T * 14) * 0.05, 1 + Math.sin(T * 14) * 0.05);
+        if (o.dl) { g.fillStyle = INK; rr(-46, -16, 92, 36, 8); g.fill(); g.fillStyle = RD; rr(-46, -20, 92, 36, 8); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); text(o.label, 0, -2, 18, '#fff'); }
+        else brick(-20, -20, 40, o.c); g.restore(); }
       text(String(this.score), W / 2, 70, 54, '#fff', 'center', INK);
       for (let i = 0; i < 3; i++) { g.fillStyle = i < 3 - this.miss ? RD : 'rgba(0,0,0,.25)'; rr(W - 40 - i * 34, 112, 26, 26, 6); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
       text('жизни', W - 74, 150, 13, INK);
@@ -474,13 +479,14 @@ export function setupMini(ctx) {
     fit();
   }
   function over(score, why) {
-    if (!running) return; running = false; finalScore = Math.min(CAPS[cur], Math.floor(score)); finalWhy = why; ctx.sfx('alarm'); shake = 0.5;
+    if (!running) return; running = false; finalScore = Math.min(CAPS[cur], Math.floor(score)); finalWhy = why; ctx.sfx('hit'); shake = 0.5;
     overId = cur; overTimer = setTimeout(showOver, 650);
   }
   function showOver() {
     if (overId !== cur || !G) return;
     const id = cur, sc = finalScore, prev = best[id] || 0, rec = sc > prev;
     if (rec) { best[id] = sc; saveBest(); }
+    ctx.sfx(rec && sc > 0 ? 'record' : 'lose');
     $('moWhy').textContent = finalWhy;
     $('moScore').textContent = UNITS[id](sc);
     $('moBest').textContent = rec && sc > 0 ? 'Новый личный рекорд!' : `Личный рекорд: ${UNITS[id](best[id] || 0)}`;

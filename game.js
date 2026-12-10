@@ -534,8 +534,31 @@ $('stay').addEventListener('click', () => { $('end').hidden = true; ended = fals
 
 // ---------- Звук ----------
 let ac = null, muted = false;
-function sfx(kind) {
+// Звуки: CC0-паки Kenney (kenney.nl) — Interface, Impact, Casino, Digital Audio, Music Jingles
+const SFX_N = { tap: 6, cash: 4, set: 4, buy: 6, alarm: 1, bong: 1, flap: 5, jump: 4, step: 5, land: 3, coin: 5, hit: 5, paper: 4, box: 5, perfect: 4, swap: 4, match: 4, nope: 3, catch: 3, deadline: 3, lose: 3, record: 3, click: 4 };
+const SFX_V = { tap: 0.35, cash: 0.5, buy: 0.55, alarm: 0.5, flap: 0.3, jump: 0.35, step: 0.18, land: 0.35, coin: 0.4, hit: 0.7, paper: 0.6, box: 0.6, perfect: 0.45, swap: 0.45, match: 0.5, nope: 0.5, catch: 0.5, deadline: 0.55, lose: 0.55, record: 0.55, click: 0.5, set: 0.5, bong: 0.5 };
+const sfxBuf = {}; let sfxLoading = false, sfxOut = null;
+function ensureAudio() {
+  if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; }
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  if (sfxLoading) return; sfxLoading = true;
+  sfxOut = ac.createDynamicsCompressor(); sfxOut.connect(ac.destination);
+  for (const [k, n] of Object.entries(SFX_N)) for (let i = 0; i < n; i++)
+    fetch(`assets/sfx/${k}${i}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
+      .then(d => { (sfxBuf[k] || (sfxBuf[k] = [])).push(d); }).catch(() => {});
+}
+window.addEventListener('pointerdown', ensureAudio, true);
+window.addEventListener('keydown', ensureAudio, true);
+function sfx(kind, vol = 1) {
   if (muted || !ac) return;
+  const list = sfxBuf[kind];
+  if (list && list.length) {
+    const src = ac.createBufferSource(), gn = ac.createGain();
+    src.buffer = list[Math.floor(Math.random() * list.length)];
+    if (kind !== 'alarm' && kind !== 'lose' && kind !== 'record') src.playbackRate.value = 0.93 + Math.random() * 0.14;
+    gn.gain.value = (SFX_V[kind] || 0.5) * vol; src.connect(gn); gn.connect(sfxOut || ac.destination); src.start(); return;
+  }
+  if (SFX_N[kind] && !['tap', 'cash', 'alarm', 'buy'].includes(kind)) kind = ['hit', 'nope', 'deadline', 'lose', 'box'].includes(kind) ? 'buy' : 'tap';
   const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
   o.connect(g); g.connect(ac.destination);
   if (kind === 'alarm') { o.type = 'square'; for (let k = 0; k < 6; k++) { o.frequency.setValueAtTime(k % 2 ? 660 : 990, t + k * 0.12); } g.gain.setValueAtTime(0.05, t); g.gain.setValueAtTime(0.0001, t + 0.72); o.start(t); o.stop(t + 0.75); }
@@ -622,7 +645,7 @@ loadHero(g => {
 err => { $('ltext').textContent = 'Инженер не загрузился. Обновите страницу.'; console.error(err); });
 function begin() {
   $('start').hidden = true; started = true; paused = false;
-  if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+  ensureAudio();
 }
 $('go').addEventListener('click', () => { resetGame(); begin(); yawnT = 1.7; sfx('alarm');
   toast('06:00. Будильник. Смена началась — тапайте по экрану, чтобы ставить детали.'); });
@@ -847,7 +870,7 @@ function unlockMini() { try { localStorage.setItem(MKEY, '1'); } catch (_) {} sh
 function showMiniBtns() { const on = miniOpen(); document.querySelectorAll('[data-mini]').forEach(b => { b.hidden = !on; }); }
 let wasPaused = false;
 const MINI = setupMini({
-  sfx: k => { try { sfx(k); } catch (_) {} },
+  sfx: (k, v) => { try { sfx(k, v); } catch (_) {} },
   pauseMain() { wasPaused = paused; paused = true; renderer.setAnimationLoop(null); },
   resumeMain() { renderer.setAnimationLoop(loop); paused = wasPaused; },
   getLB: () => LB,

@@ -122,6 +122,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3e7cf;color:var(--in
 #eplace{font-weight:900}
 #mini{position:fixed;inset:0;z-index:60;background:var(--y);display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
 #mini[hidden]{display:none}
+#mini{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{overscroll-behavior:none}
 #mini header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 #mini header h2{flex:1;margin:0;font:900 20px Rubik;color:var(--ink);text-align:center}
 #mini header button{min-width:48px;min-height:44px;border:3px solid var(--ink);border-radius:10px;background:#fff;font:900 15px Rubik;color:var(--ink);cursor:pointer}
