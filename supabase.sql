@@ -20,3 +20,8 @@ drop policy if exists "каждый обновляет свою строку" on
 create policy "все читают" on public.scores for select using (true);
 create policy "каждый пишет свою строку" on public.scores for insert with check (auth.uid() = id);
 create policy "каждый обновляет свою строку" on public.scores for update using (auth.uid() = id) with check (auth.uid() = id);
+
+-- права ролям (в новых проектах Supabase их не выдаёт сам); анонимные игроки — роль authenticated
+grant usage on schema public to anon, authenticated;
+grant select on public.scores to anon, authenticated;
+grant insert, update on public.scores to authenticated;
